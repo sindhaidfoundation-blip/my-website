@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TailorMaster Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <style>
+        :root {
+    --bg-color: #0f172a;
+    --surface-color: #1e293b;
+    --primary-color: #3b82f6;
+    --primary-hover: #2563eb;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --border-color: #334155;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --radius: 12px;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Outfit', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    overflow-x: hidden;
+}
+
+/* Screens */
+.screen {
+    display: none;
+    min-height: 100vh;
+    width: 100%;
+}
+.screen.active-screen {
+    display: block;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* PIN Lock Screen */
+#pin-screen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+}
+
+.pin-container {
+    text-align: center;
+    background: var(--surface-color);
+    padding: 2rem;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    width: 90%;
+    max-width: 350px;
+}
+
+.icon-container {
+    font-size: 3rem;
+    color: var(--primary-color);
+    margin-bottom: 1rem;
+}
+
+.pin-display {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin: 2rem 0;
+}
+
+.pin-dot {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    border: 2px solid var(--border-color);
+    transition: all 0.2s;
+}
+
+.pin-dot.filled {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 1.5rem;
+}
+
+.key {
+    background: var(--bg-color);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    font-size: 1.5rem;
+    padding: 15px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.key:active {
+    background: var(--primary-color);
+}
+
+.action-key {
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+}
+
+.error-text {
+    color: var(--danger);
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+    min-height: 20px;
+}
+
+.pin-hint {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+/* Dashboard Header */
+header {
+    background: var(--surface-color);
+    padding: 1.5rem 1rem 1rem;
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--primary-color);
+}
+
+.brand h1 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.icon-btn {
+    background: none;
+    border: none;
+    color: var(--text-main);
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 5px;
+    border-radius: 50%;
+    transition: background 0.2s;
+}
+
+.icon-btn:hover {
+    background: var(--border-color);
+}
+
+.text-blue { color: var(--primary-color); }
+.text-red { color: var(--danger); }
+
+/* Search Bar */
+.search-bar {
+    position: relative;
+    width: 100%;
+}
+
+.search-bar i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+}
+
+.search-bar input {
+    width: 100%;
+    background: var(--bg-color);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    padding: 12px 15px 12px 40px;
+    border-radius: 20px;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.search-bar input:focus {
+    border-color: var(--primary-color);
+}
+
+/* Status Filters */
+.status-filters {
+    display: flex;
+    gap: 10px;
+    padding: 1rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.status-filters::-webkit-scrollbar { display: none; }
+
+.filter-btn {
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    padding: 6px 16px;
+    border-radius: 20px;
+    white-space: nowrap;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+}
+
+.filter-btn.active {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    color: white;
+}
+
+/* Customer List */
+#customer-list {
+    padding: 0 1rem 80px;
+}
+
+.customer-card {
+    background: var(--surface-color);
+    border-radius: var(--radius);
+    padding: 15px;
+    margin-bottom: 15px;
+    display: flex;
+    gap: 15px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.customer-card:active {
+    transform: scale(0.98);
+}
+
+.card-img-placeholder {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--bg-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: var(--primary-color);
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.card-img-placeholder img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.card-info {
+    flex-grow: 1;
+}
+
+.card-info h3 {
+    font-size: 1.1rem;
+    margin-bottom: 4px;
+}
+
+.card-info p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+.status-Pending { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+.status-Cutting { background: rgba(59, 130, 246, 0.2); color: var(--primary-color); }
+.status-Stitching { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+.status-Delivered { background: rgba(148, 163, 184, 0.2); color: var(--text-muted); }
+
+/* FAB */
+.fab {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 60px;
+    height: 60px;
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    font-size: 1.8rem;
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+    cursor: pointer;
+    z-index: 100;
+    transition: transform 0.2s;
+}
+.fab:active { transform: scale(0.9); }
+
+/* Modals */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 200;
+    backdrop-filter: blur(5px);
+}
+
+.modal.active {
+    display: flex;
+    align-items: flex-end; /* Slide from bottom on mobile */
+}
+
+.modal-content {
+    background: var(--bg-color);
+    width: 100%;
+    max-height: 90vh;
+    border-radius: 20px 20px 0 0;
+    display: flex;
+    flex-direction: column;
+    animation: slideUp 0.3s ease forwards;
+}
+
+@keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--surface-color);
+    border-radius: 20px 20px 0 0;
+}
+
+.modal-body {
+    padding: 1.5rem;
+    overflow-y: auto;
+    flex-grow: 1;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+/* Forms */
+.form-group {
+    margin-bottom: 1.2rem;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+}
+
+.form-group input, .form-group select {
+    width: 100%;
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    padding: 12px 15px;
+    border-radius: var(--radius);
+    font-size: 1rem;
+    outline: none;
+}
+.form-group input:focus, .form-group select:focus {
+    border-color: var(--primary-color);
+}
+
+.section-title {
+    font-size: 1.1rem;
+    margin: 1.5rem 0 1rem;
+    color: var(--primary-color);
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 5px;
+}
+
+.measurements-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+/* Photo Upload */
+.photo-upload-container {
+    margin-bottom: 1.5rem;
+}
+
+.photo-upload-container input[type="file"] {
+    display: none;
+}
+
+.upload-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface-color);
+    border: 1px dashed var(--primary-color);
+    color: var(--primary-color);
+    padding: 12px 20px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    width: 100%;
+    justify-content: center;
+}
+
+#photo-preview-container {
+    position: relative;
+    margin-top: 15px;
+    width: 100px;
+    height: 100px;
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+#photo-preview {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.remove-photo-btn {
+    position: absolute;
+    top: 5px; right: 5px;
+    background: rgba(239, 68, 68, 0.8);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 25px; height: 25px;
+    cursor: pointer;
+}
+
+/* Buttons */
+.form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 2rem;
+    padding-bottom: 20px;
+}
+
+.btn-primary, .btn-secondary {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.btn-primary {
+    background: var(--primary-color);
+    color: white;
+}
+.btn-primary:active { background: var(--primary-hover); }
+
+.btn-secondary {
+    background: var(--surface-color);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+}
+
+.full-width { width: 100%; }
+.text-center { text-align: center; }
+
+/* Details view specific */
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+.detail-label { color: var(--text-muted); }
+.detail-value { font-weight: 500; }
+
+.history-box {
+    background: var(--surface-color);
+    padding: 10px;
+    border-radius: var(--radius);
+    margin-top: 15px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+/* Toast */
+.toast {
+    position: fixed;
+    bottom: -60px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--success);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 30px;
+    transition: bottom 0.3s ease;
+    z-index: 1000;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+.toast.show {
+    bottom: 20px;
+}
+
+/* Desktop layout adjustment */
+@media (min-width: 768px) {
+    .modal.active {
+        align-items: center;
+        justify-content: center;
+    }
+    .modal-content {
+        width: 500px;
+        border-radius: 20px;
+    }
+    .modal-header { border-radius: 20px 20px 0 0; }
+    
+    #dashboard {
+        max-width: 800px;
+        margin: 0 auto;
+        border-left: 1px solid var(--border-color);
+        border-right: 1px solid var(--border-color);
+    }
+    .fab {
+        left: calc(50% + 320px);
+        right: auto;
+    }
+}
+
+    </style>
+</head>
+<body>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard" class="screen active-screen">
+        <header>
+            <div class="header-top">
+                <div class="brand">
+                    <i class="ri-scissors-2-fill"></i>
+                    <h1>TailorMaster</h1>
+                </div>
+                <button onclick="openSettings()" class="icon-btn"><i class="ri-settings-4-line"></i></button>
+            </div>
+            <div class="search-bar">
+                <i class="ri-search-line"></i>
+                <input type="text" id="search-input" placeholder="Search by name or phone..." onkeyup="searchCustomers()">
+            </div>
+        </header>
+
+        <div class="status-filters">
+            <button class="filter-btn active" onclick="filterByStatus('All')">All</button>
+            <button class="filter-btn" onclick="filterByStatus('Pending')">Pending</button>
+            <button class="filter-btn" onclick="filterByStatus('Cutting')">Cutting</button>
+            <button class="filter-btn" onclick="filterByStatus('Stitching')">Stitching</button>
+            <button class="filter-btn" onclick="filterByStatus('Delivered')">Delivered</button>
+        </div>
+
+        <main id="customer-list">
+            <!-- Customer Cards will be injected here -->
+        </main>
+
+        <button class="fab" onclick="openCustomerForm()">
+            <i class="ri-add-line"></i>
+        </button>
+    </div>
+
+    <!-- Customer Form Modal -->
+    <div id="customer-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">New Customer</h2>
+                <button onclick="closeModal('customer-modal')" class="close-btn"><i class="ri-close-line"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="customer-form" onsubmit="saveCustomer(event)">
+                    <input type="hidden" id="customer-id">
+                    
+                    <div class="form-group">
+                        <label>Customer Name</label>
+                        <input type="text" id="cust-name" required placeholder="Enter name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="cust-phone" required placeholder="Enter phone number">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Order Status</label>
+                        <select id="cust-status">
+                            <option value="Pending">Pending</option>
+                            <option value="Cutting">Cutting</option>
+                            <option value="Stitching">Stitching</option>
+                            <option value="Delivered">Delivered</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Delivery Date (Optional)</label>
+                        <input type="date" id="cust-date">
+                    </div>
+
+                    <h3 class="section-title">General Measurements (Kameez)</h3>
+                    <div class="measurements-grid">
+                        <div class="form-group">
+                            <label>Height (Lambaai)</label>
+                            <input type="text" id="m-height" placeholder="e.g. 40">
+                        </div>
+                        <div class="form-group">
+                            <label>Shoulder (Teera)</label>
+                            <input type="text" id="m-shoulder" placeholder="e.g. 14">
+                        </div>
+                        <div class="form-group">
+                            <label>Chest (Chhaati)</label>
+                            <input type="text" id="m-chest" placeholder="e.g. 36">
+                        </div>
+                        <div class="form-group">
+                            <label>Waist (Kamar)</label>
+                            <input type="text" id="m-waist" placeholder="e.g. 32">
+                        </div>
+                        <div class="form-group">
+                            <label>Sleeve (Baju)</label>
+                            <input type="text" id="m-sleeve" placeholder="e.g. 18">
+                        </div>
+                    </div>
+
+                    <h3 class="section-title">Bottom Measurements (Salwar)</h3>
+                    <div class="measurements-grid">
+                        <div class="form-group">
+                            <label>Salwar Lambaai</label>
+                            <input type="text" id="m-salwar-length" placeholder="e.g. 38">
+                        </div>
+                        <div class="form-group">
+                            <label>Mohri / Pouncha</label>
+                            <input type="text" id="m-mohri" placeholder="e.g. 6.5">
+                        </div>
+                        <div class="form-group">
+                            <label>Belt / Asan</label>
+                            <input type="text" id="m-belt" placeholder="e.g. 15">
+                        </div>
+                    </div>
+
+                    <h3 class="section-title">Photo / Design</h3>
+                    <div class="photo-upload-container">
+                        <input type="file" id="cust-photo" accept="image/*" onchange="previewImage(event)">
+                        <label for="cust-photo" class="upload-btn">
+                            <i class="ri-image-add-line"></i> Select Photo
+                        </label>
+                        <div id="photo-preview-container" style="display:none;">
+                            <img id="photo-preview" src="" alt="Preview">
+                            <button type="button" class="remove-photo-btn" onclick="removePhoto()"><i class="ri-delete-bin-line"></i></button>
+                        </div>
+                        <input type="hidden" id="photo-base64">
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary" onclick="closeModal('customer-modal')">Cancel</button>
+                        <button type="submit" class="btn-primary">Save Customer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Details Modal -->
+    <div id="details-modal" class="modal">
+        <div class="modal-content details-content">
+            <div class="modal-header">
+                <h2>Details</h2>
+                <div class="header-actions">
+                    <button onclick="editCurrentCustomer()" class="icon-btn text-blue"><i class="ri-edit-line"></i></button>
+                    <button onclick="deleteCurrentCustomer()" class="icon-btn text-red"><i class="ri-delete-bin-line"></i></button>
+                    <button onclick="closeModal('details-modal')" class="close-btn"><i class="ri-close-line"></i></button>
+                </div>
+            </div>
+            <div class="modal-body" id="details-body">
+                <!-- Details injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings & Backup Modal -->
+    <div id="settings-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Settings & Backup</h2>
+                <button onclick="closeModal('settings-modal')" class="close-btn"><i class="ri-close-line"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-section">
+                    <h3>Data Backup</h3>
+                    <p class="settings-desc">Export your data to a file to keep it safe, or import it to another device.</p>
+                    <button class="btn-primary full-width" onclick="exportData()"><i class="ri-download-2-line"></i> Export Data (Backup)</button>
+                    <div style="margin-top: 15px;">
+                        <input type="file" id="import-file" accept=".json" onchange="importData(event)" style="display:none;">
+                        <label for="import-file" class="btn-secondary full-width text-center" style="display:block; cursor:pointer;">
+                            <i class="ri-upload-2-line"></i> Import Data (Restore)
+                        </label>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">Action completed!</div>
+
+    <script>
+        // --- IndexedDB Setup ---
+const DB_NAME = 'TailorMasterDB';
+const DB_VERSION = 1;
+const STORE_NAME = 'customers';
+let db;
+
+function initDB() {
+    return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        
+        request.onupgradeneeded = (event) => {
+            db = event.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+            }
+        };
+
+        request.onsuccess = (event) => {
+            db = event.target.result;
+            resolve();
+        };
+
+        request.onerror = (event) => {
+            console.error('IndexedDB error:', event.target.error);
+            reject(event.target.error);
+        };
+    });
+}
+
+// --- DB Operations ---
+function saveToDB(customer) {
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction([STORE_NAME], 'readwrite');
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.put(customer);
+        request.onsuccess = () => resolve();
+        request.onerror = (e) => reject(e);
+    });
+}
+
+function getAllFromDB() {
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction([STORE_NAME], 'readonly');
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.getAll();
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = (e) => reject(e);
+    });
+}
+
+function deleteFromDB(id) {
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction([STORE_NAME], 'readwrite');
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.delete(id);
+        request.onsuccess = () => resolve();
+        request.onerror = (e) => reject(e);
+    });
+}
+
+function clearDB() {
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction([STORE_NAME], 'readwrite');
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.clear();
+        request.onsuccess = () => resolve();
+        request.onerror = (e) => reject(e);
+    });
+}
+
+// --- App State ---
+let customers = [];
+let currentFilter = 'All';
+let currentCustomerForDetails = null;
+
+// --- Initialize App ---
+document.addEventListener('DOMContentLoaded', async () => {
+    try {
+        await initDB();
+        await loadCustomers();
+    } catch (e) {
+        showToast('Database initialization failed!');
+    }
+});
+
+
+
+// --- Customer Logic ---
+async function loadCustomers() {
+    customers = await getAllFromDB();
+    // Sort by recent
+    customers.sort((a, b) => b.updatedAt - a.updatedAt);
+    renderCustomers();
+}
+
+function renderCustomers() {
+    const list = document.getElementById('customer-list');
+    const query = document.getElementById('search-input').value.toLowerCase();
+    
+    list.innerHTML = '';
+    
+    const filtered = customers.filter(c => {
+        const matchesSearch = c.name.toLowerCase().includes(query) || c.phone.includes(query);
+        const matchesStatus = currentFilter === 'All' || c.status === currentFilter;
+        return matchesSearch && matchesStatus;
+    });
+
+    if (filtered.length === 0) {
+        list.innerHTML = `<p style="text-align:center; color:var(--text-muted); margin-top:2rem;">No customers found</p>`;
+        return;
+    }
+
+    filtered.forEach(c => {
+        const card = document.createElement('div');
+        card.className = 'customer-card';
+        card.onclick = () => showCustomerDetails(c);
+        
+        let imgHtml = '';
+        if (c.photo) {
+            imgHtml = `<img src="${c.photo}" alt="${c.name}">`;
+        } else {
+            imgHtml = c.name.charAt(0).toUpperCase();
+        }
+
+        card.innerHTML = `
+            <div class="card-img-placeholder">${imgHtml}</div>
+            <div class="card-info">
+                <h3>${c.name}</h3>
+                <p><i class="ri-phone-line"></i> ${c.phone}</p>
+                <span class="status-badge status-${c.status}">${c.status}</span>
+            </div>
+        `;
+        list.appendChild(card);
+    });
+}
+
+function filterByStatus(status) {
+    currentFilter = status;
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.innerText === status) btn.classList.add('active');
+    });
+    renderCustomers();
+}
+
+function searchCustomers() {
+    renderCustomers();
+}
+
+// --- Modal Controls ---
+function openCustomerForm() {
+    document.getElementById('customer-form').reset();
+    document.getElementById('customer-id').value = '';
+    document.getElementById('modal-title').innerText = 'New Customer';
+    removePhoto();
+    document.getElementById('customer-modal').classList.add('active');
+}
+
+function openSettings() {
+    document.getElementById('settings-modal').classList.add('active');
+}
+
+function closeModal(id) {
+    document.getElementById(id).classList.remove('active');
+}
+
+// --- Photo Handling ---
+function previewImage(event) {
+    const file = event.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('photo-preview').src = e.target.result;
+            document.getElementById('photo-base64').value = e.target.result;
+            document.getElementById('photo-preview-container').style.display = 'block';
+        }
+        reader.readAsDataURL(file);
+    }
+}
+
+function removePhoto() {
+    document.getElementById('cust-photo').value = '';
+    document.getElementById('photo-preview').src = '';
+    document.getElementById('photo-base64').value = '';
+    document.getElementById('photo-preview-container').style.display = 'none';
+}
+
+// --- Save / Edit Customer ---
+async function saveCustomer(e) {
+    e.preventDefault();
+    
+    const id = document.getElementById('customer-id').value;
+    const isEdit = id !== '';
+    
+    const customerData = {
+        id: isEdit ? id : 'CUST_' + Date.now(),
+        name: document.getElementById('cust-name').value,
+        phone: document.getElementById('cust-phone').value,
+        status: document.getElementById('cust-status').value,
+        date: document.getElementById('cust-date').value,
+        measurements: {
+            height: document.getElementById('m-height').value,
+            shoulder: document.getElementById('m-shoulder').value,
+            chest: document.getElementById('m-chest').value,
+            waist: document.getElementById('m-waist').value,
+            sleeve: document.getElementById('m-sleeve').value,
+            salwarLength: document.getElementById('m-salwar-length').value,
+            mohri: document.getElementById('m-mohri').value,
+            belt: document.getElementById('m-belt').value,
+        },
+        photo: document.getElementById('photo-base64').value,
+        updatedAt: Date.now()
+    };
+
+    if (isEdit) {
+        // Handle history
+        const existing = customers.find(c => c.id === id);
+        if (existing) {
+            customerData.history = existing.history || [];
+            // If measurements changed, save old ones to history
+            const oldM = JSON.stringify(existing.measurements);
+            const newM = JSON.stringify(customerData.measurements);
+            if (oldM !== newM) {
+                customerData.history.push({
+                    date: new Date().toLocaleDateString(),
+                    measurements: existing.measurements
+                });
+            }
+        }
+    } else {
+        customerData.history = [];
+    }
+
+    try {
+        await saveToDB(customerData);
+        await loadCustomers();
+        closeModal('customer-modal');
+        showToast(isEdit ? 'Customer updated!' : 'Customer saved!');
+    } catch (err) {
+        alert('Failed to save to database.');
+    }
+}
+
+// --- Show Details ---
+function showCustomerDetails(customer) {
+    currentCustomerForDetails = customer;
+    
+    let photoHtml = '';
+    if (customer.photo) {
+        photoHtml = `<img src="${customer.photo}" style="width:100%; border-radius:12px; margin-bottom:15px; max-height:300px; object-fit:cover;">`;
+    }
+
+    let historyHtml = '';
+    if (customer.history && customer.history.length > 0) {
+        historyHtml = `<h3 class="section-title">Measurement History</h3>`;
+        customer.history.forEach(h => {
+            historyHtml += `
+                <div class="history-box">
+                    <strong>Date: ${h.date}</strong><br>
+                    Chest: ${h.measurements.chest || '-'} | Waist: ${h.measurements.waist || '-'} | Salwar: ${h.measurements.salwarLength || '-'}
+                </div>
+            `;
+        });
+    }
+
+    const html = `
+        ${photoHtml}
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+            <h3 style="font-size:1.5rem; color:var(--text-main);">${customer.name}</h3>
+            <span class="status-badge status-${customer.status}">${customer.status}</span>
+        </div>
+        <p style="color:var(--text-muted); margin-bottom:20px;"><i class="ri-phone-line"></i> ${customer.phone}</p>
+        
+        <h3 class="section-title">General Measurements</h3>
+        <div class="detail-row"><span class="detail-label">Height</span><span class="detail-value">${customer.measurements.height || '-'}</span></div>
+        <div class="detail-row"><span class="detail-label">Shoulder</span><span class="detail-value">${customer.measurements.shoulder || '-'}</span></div>
+        <div class="detail-row"><span class="detail-label">Chest</span><span class="detail-value">${customer.measurements.chest || '-'}</span></div>
+        <div class="detail-row"><span class="detail-label">Waist</span><span class="detail-value">${customer.measurements.waist || '-'}</span></div>
+        <div class="detail-row"><span class="detail-label">Sleeve</span><span class="detail-value">${customer.measurements.sleeve || '-'}</span></div>
+        
+        <h3 class="section-title">Bottom Measurements</h3>
+        <div class="detail-row"><span class="detail-label">Salwar Length</span><span class="detail-value">${customer.measurements.salwarLength || '-'}</span></div>
+        <div class="detail-row"><span class="detail-label">Mohri</span><span class="detail-value">${customer.measurements.mohri || '-'}</span></div>
+        <div class="detail-row"><span class="detail-label">Belt/Asan</span><span class="detail-value">${customer.measurements.belt || '-'}</span></div>
+        
+        ${historyHtml}
+    `;
+    
+    document.getElementById('details-body').innerHTML = html;
+    document.getElementById('details-modal').classList.add('active');
+}
+
+function editCurrentCustomer() {
+    if (!currentCustomerForDetails) return;
+    const c = currentCustomerForDetails;
+    
+    closeModal('details-modal');
+    openCustomerForm();
+    
+    document.getElementById('modal-title').innerText = 'Edit Customer';
+    document.getElementById('customer-id').value = c.id;
+    document.getElementById('cust-name').value = c.name;
+    document.getElementById('cust-phone').value = c.phone;
+    document.getElementById('cust-status').value = c.status;
+    document.getElementById('cust-date').value = c.date || '';
+    
+    document.getElementById('m-height').value = c.measurements.height;
+    document.getElementById('m-shoulder').value = c.measurements.shoulder;
+    document.getElementById('m-chest').value = c.measurements.chest;
+    document.getElementById('m-waist').value = c.measurements.waist;
+    document.getElementById('m-sleeve').value = c.measurements.sleeve;
+    document.getElementById('m-salwar-length').value = c.measurements.salwarLength;
+    document.getElementById('m-mohri').value = c.measurements.mohri;
+    document.getElementById('m-belt').value = c.measurements.belt;
+    
+    if (c.photo) {
+        document.getElementById('photo-preview').src = c.photo;
+        document.getElementById('photo-base64').value = c.photo;
+        document.getElementById('photo-preview-container').style.display = 'block';
+    }
+}
+
+async function deleteCurrentCustomer() {
+    if (!currentCustomerForDetails) return;
+    
+    if (confirm(`Are you sure you want to delete ${currentCustomerForDetails.name}?`)) {
+        await deleteFromDB(currentCustomerForDetails.id);
+        await loadCustomers();
+        closeModal('details-modal');
+        showToast('Customer deleted!');
+    }
+}
+
+// --- Import / Export Backup ---
+async function exportData() {
+    try {
+        const allData = await getAllFromDB();
+        const dataStr = JSON.stringify(allData);
+        const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+        
+        const exportFileDefaultName = `TailorMaster_Backup_${new Date().toISOString().slice(0,10)}.json`;
+        
+        const linkElement = document.createElement('a');
+        linkElement.setAttribute('href', dataUri);
+        linkElement.setAttribute('download', exportFileDefaultName);
+        linkElement.click();
+        
+        showToast('Backup Exported!');
+    } catch (e) {
+        alert('Export failed');
+    }
+}
+
+function importData(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+        try {
+            const importedData = JSON.parse(e.target.result);
+            if (!Array.isArray(importedData)) {
+                throw new Error("Invalid backup format");
+            }
+            
+            if (confirm(`This will merge ${importedData.length} records. Continue?`)) {
+                for (let c of importedData) {
+                    await saveToDB(c);
+                }
+                await loadCustomers();
+                showToast('Restore successful!');
+                closeModal('settings-modal');
+            }
+        } catch (err) {
+            alert('Failed to import backup. Invalid file.');
+        }
+    };
+    reader.readAsText(file);
+    event.target.value = ''; // Reset input
+}
+
+// --- Utils ---
+function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.innerText = msg;
+    toast.classList.add('show');
+    setTimeout(() => {
+        toast.classList.remove('show');
+    }, 3000);
+}
+
+    </script>
+</body>
+</html>
